@@ -95,8 +95,9 @@ class LocalBook implements Book {
   Future<bool> page(int skip) async {
     final items = await remote.list(skip);
     for (final item in items) {
-      if (box.get(item.id)?['dirty'] != true)
+      if (box.get(item.id)?['dirty'] != true) {
         await box.put(item.id, item.json());
+      }
     }
     return items.length == 20;
   }
@@ -120,16 +121,19 @@ class LocalBook implements Book {
             c.action == 'hidden' ||
             (!force &&
                 (c.attempts >= 5 ||
-                    c.retryAt > DateTime.now().millisecondsSinceEpoch)))
+                    c.retryAt > DateTime.now().millisecondsSinceEpoch))) {
           continue;
+        }
         bool same() =>
             box.containsKey(c.id) && Contact.read(box.get(c.id)) == c;
         if (!same()) continue;
         try {
           await remote.send(c);
         } on Issue catch (e) {
-          final n = c.attempts + 1;
-          if (same())
+          final n = e == Issue.offline
+              ? (c.attempts + 1).clamp(1, 4)
+              : c.attempts + 1;
+          if (same()) {
             await store(
               c.queue(
                 c.action,
@@ -138,6 +142,7 @@ class LocalBook implements Book {
                     5000 * (1 << (n.clamp(1, 5) - 1)),
               ),
             );
+          }
           if (e == Issue.offline) rethrow;
           continue;
         }

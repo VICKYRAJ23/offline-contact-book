@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -156,8 +156,9 @@ class _Home extends ConsumerState<Home> {
               if (n.metrics.extentAfter < 180 &&
                   d.more &&
                   d.error.isEmpty &&
-                  d.query.isEmpty)
+                  d.query.isEmpty) {
                 d.load();
+              }
               return false;
             },
             child: ListView.builder(
@@ -165,7 +166,7 @@ class _Home extends ConsumerState<Home> {
               padding: const EdgeInsets.only(bottom: 90),
               itemCount: rows.length + 2,
               itemBuilder: (ctx, i) {
-                if (i == 0)
+                if (i == 0) {
                   return Column(
                     children: [
                       Padding(
@@ -193,7 +194,8 @@ class _Home extends ConsumerState<Home> {
                         ),
                     ],
                   );
-                if (i > rows.length)
+                }
+                if (i > rows.length) {
                   return Center(
                     child: d.loading
                         ? const CircularProgressIndicator()
@@ -210,6 +212,7 @@ class _Home extends ConsumerState<Home> {
                           )
                         : const SizedBox(),
                   );
+                }
                 final c = rows[i - 1];
                 return ListTile(
                   leading: CircleAvatar(
@@ -333,12 +336,14 @@ class _Edit extends ConsumerState<Editor> {
                       final v = s!.trim();
                       if (i == 0 && v.isEmpty) return 'Enter a name';
                       if (i == 1 &&
-                          !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v))
+                          !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v)) {
                         return 'Enter a valid email';
+                      }
                       if (i == 2 &&
                           !RegExp(r'^\+?\d{7,15}$')
-                              .hasMatch(v.replaceAll(RegExp(r'[ ()-]'), '')))
+                              .hasMatch(v.replaceAll(RegExp(r'[ ()-]'), ''))) {
                         return 'Enter 7 to 15 digits';
+                      }
                       return null;
                     },
                   ),

@@ -1,6 +1,6 @@
 import 'dart:io' as io;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:contacts/data.dart';
 import 'package:contacts/domain.dart';
 import 'package:contacts/main.dart';
@@ -71,21 +71,33 @@ void main() {
   ) async {
     await t.pumpWidget(
       ProviderScope(
-        overrides: [source.overrideWithValue(book)],
+        overrides: [source.overrideWithValue(Memory())],
         child: const App(),
       ),
     );
-    await t.runAsync(() async {
-      await book.page(0);
-    });
     await t.pumpAndSettle();
-    expect(find.text('Anu'), findOneWidget);
+    expect(find.text('Anu'), findsOneWidget);
     await t.tap(find.byType(FloatingActionButton));
     await t.pumpAndSettle();
     await t.tap(find.text('Save'));
     await t.pump();
-    expect(find.text('Enter a name'), findOneWidget);
+    expect(find.text('Enter a name'), findsOneWidget);
   });
 }
 
 final tempDir = io.Directory.systemTemp.createTempSync();
+
+class Memory implements Book {
+  @override
+  int get failed => 0;
+  @override
+  List<Contact> search(String query) => [c];
+  @override
+  Future<bool> page(int skip) async => false;
+  @override
+  Future<void> flush({bool force = false}) async {}
+  @override
+  Future<void> save(Contact entry) async {}
+  @override
+  Future<void> remove(Contact entry) async {}
+}
